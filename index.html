@@ -623,7 +623,7 @@ function newLog(id) {
   const sid = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 13);
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   log = { id, sid, shared: false, startedAt: new Date().toISOString(), settings: { ...settings }, sam: {}, choices: [], events: [],
-    env: { lang: navigator.language || '', tz, device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'desktop', screen: `${screen.width}x${screen.height}` } };
+    env: { lang: navigator.language || '', tz, device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'desktop', screen: `${window.screen.width}x${window.screen.height}` } };
 }
 const ev = (what, extra) => log && log.events.push({ t: Math.round(now()), what, ...extra });
 
