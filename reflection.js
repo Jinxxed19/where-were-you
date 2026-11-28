@@ -471,7 +471,7 @@ function recorder(onChange) {
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       rec.onstop = () => { blob = new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' }); stream.getTracks().forEach(t => t.stop()); onChange('done', 0); };
       rec.start(); started = Date.now();
-      timer = setInterval(() => { const s = (Date.now() - started) / 1000; onChange('rec', s); if (s >= 120) stop(); }, 250);
+      timer = setInterval(() => { const s = (Date.now() - started) / 1000; onChange('rec', s); if (s >= 180) stop(); }, 250);
       onChange('rec', 0);
     },
     stop, clear() { blob = null; }
@@ -500,14 +500,14 @@ NODES.end = (n, tok) => new Promise(() => {
   let rating = 0;
   const mic = recorder((state, s) => {
     const b = $('recBtn'), t = $('recT'); if (!b) return;
-    if (state === 'rec') { b.textContent = 'Stop recording'; b.classList.add('on'); t.textContent = mmss(s) + ' / 2:00'; }
-    if (state === 'done') { b.textContent = 'Record again'; b.classList.remove('on'); const a = $('recPlay'); a.src = URL.createObjectURL(mic.blob); a.hidden = false; t.textContent = 'Voice note ready'; }
+    if (state === 'rec') { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg><span>Stop recording</span>'; b.classList.add('on'); t.textContent = mmss(s) + ' / 3:00'; }
+    if (state === 'done') { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Record again</span>'; b.classList.remove('on'); const a = $('recPlay'); a.src = URL.createObjectURL(mic.blob); a.hidden = false; t.textContent = 'Voice note ready'; }
   });
   K.showScreen(`<div class="sc fb">
     <h1>Before you go</h1>
     <p class="q">What will you take away from this?</p>
     <textarea id="tk" rows="3" maxlength="1500" placeholder="A line or two is enough. Please don't include your name."></textarea>
-    ${mic.ok ? `<div class="recrow"><button type="button" class="mbtn" id="recBtn">Say it out loud instead</button><span class="small" id="recT">Up to 2 minutes, sent with your answers</span><audio id="recPlay" controls hidden></audio></div>` : ''}
+    ${mic.ok ? `<div class="recrow"><button type="button" class="mbtn mic" id="recBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Say it out loud instead</span></button><span class="small" id="recT">Up to 3 minutes, sent with your answers</span><audio id="recPlay" controls hidden></audio></div>` : ''}
     <p class="q">How was this for you?</p>
     <div class="rate" id="rt" role="radiogroup" aria-label="How was this for you">${[1, 2, 3, 4, 5].map(i => `<button type="button" aria-pressed="false" data-v="${i}">${i}</button>`).join('')}<span class="small">1 · not for me &nbsp; 5 · really worth it</span></div>
     <div class="row"><button class="pill" id="send">Send</button><button class="mbtn" id="skip">Skip</button></div></div>`);
